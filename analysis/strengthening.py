@@ -54,8 +54,9 @@ def simulate_case(confounding,persistence,seed):
     C=C[-300:];u=u[-300:]
     f=pd.DataFrame({'date':pd.date_range('2000-01-01',periods=300,freq='MS')})
     f['month']=f.date.dt.month;f['C']=C;f['T']=confounding*C+rng.normal(0,.7,300)
-    X,_,_=specification(f);truth=np.r_[.2,.15,.25,np.linspace(-.15,.15,11)]
-    f['monthly']=X@truth+u
+    # Generate from the named model terms so design-column order cannot change the truth.
+    month_intercepts=.2+.15*np.sin(2*np.pi*np.arange(12)/12)
+    f['monthly']=month_intercepts[f.month.to_numpy()-1]+.15*f['T']+.25*f['C']+u
     return f
 
 def run_suite(force=False):

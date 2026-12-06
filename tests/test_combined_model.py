@@ -7,6 +7,16 @@ from analysis.robust_model import specification
 from analysis.combined_model import forecast_combined
 
 class CombinedChecks(unittest.TestCase):
+    def test_repeated_simulation_uses_reported_oil_coefficient(self):
+        from analysis.strengthening import simulate_case
+
+        weak = simulate_case(.1, .2, 50000)
+        strong = simulate_case(.8, .2, 50000)
+        # The seed keeps demand, seasonal effects and errors identical.
+        np.testing.assert_allclose(
+            strong.monthly - weak.monthly, .15 * (strong['T'] - weak['T'])
+        )
+
     def test_month_design_is_index_encoding(self):
         rng=np.random.default_rng(3);n=30
         frame=pd.DataFrame({'month':np.tile(np.arange(1,13),3)[:n],'T':rng.normal(size=n),'C':rng.normal(size=n)})
